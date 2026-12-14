@@ -1,10 +1,8 @@
 # textdistance-rs
 
-<a href="https://github.com/hemv-857/textdistance-rs/actions/workflows/ci.yml"><img src="https://github.com/hemv-857/textdistance-rs/actions/workflows/ci.yml/badge.svg" alt="textdistance-rs CI"></a> <a href="https://github.com/hemv-857/textdistance-rs/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a> <img src="https://img.shields.io/badge/Rust-DEA584.svg" alt="Rust">
+<a href="https://github.com/hemv-857/textdistance-rs/actions/workflows/ci.yml"><img src="https://github.com/hemv-857/textdistance-rs/actions/workflows/ci.yml/badge.svg" alt="textdistance-rs CI"></a> <a href="https://github.com/hemv-857/textdistance-rs/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a> <img src="https://img.shields.io/badge/Rust-DEA584.svg" alt="Rust">
 
-**Port Mortem Submission** — Track D: Python → Rust
-
-A complete Rust port of [life4/textdistance](https://github.com/life4/textdistance), a library with 43 algorithms for computing distance between sequences.
+A complete Rust port of [life4/textdistance](https://github.com/life4/textdistance), a Python library with 43 algorithms for computing distance between sequences.
 
 ## Why Rust
 
@@ -15,7 +13,17 @@ Python's `textdistance` is a pure-Python library. The algorithms are correct but
 - **Memory safety** — 0 unsafe blocks, zero panics on valid input
 - **Deterministic performance** — no GC pauses, no import overhead
 
-## Build
+## Installation
+
+```bash
+# Library
+cargo add textdistance-rs
+
+# CLI (installs the `textdistance` binary)
+cargo install textdistance-rs
+```
+
+From a checkout:
 
 ```bash
 cargo build --release
@@ -27,15 +35,18 @@ One command. Produces `target/release/textdistance` (1.0MB).
 
 ```bash
 # CLI — 36 subcommands
-./target/release/textdistance hamming "test" "text"
-./target/release/textdistance levenshtein "test" "text"
-./target/release/textdistance jaro-winkler "MARTHA" "MARHTA"
-./target/release/textdistance jaccard "test" "text"
+textdistance hamming "test" "text"
+textdistance levenshtein "test" "text"
+textdistance jaro-winkler "MARTHA" "MARHTA"
+textdistance jaccard "test" "text"
+```
 
-# Library — 43 algorithms including vector-based
+```rust
+// Library — 43 algorithms including vector-based
 use textdistance::algorithms::edit::levenshtein::Levenshtein;
+
 let alg = Levenshtein;
-let dist = alg.distance(&['t','e','s','t'], &['t','e','x','t']);
+let dist = alg.distance(&['t', 'e', 's', 't'], &['t', 'e', 'x', 't']);
 ```
 
 ## Algorithms (43 total)
