@@ -1,10 +1,13 @@
 [package]
-name = "textdistance"
+name = "textdistance-rs"
 version = "4.6.2"
 edition = "2021"
-description = "Compute distance between sequences. 30+ algorithms, Rust implementation."
+description = "Rust port of Python textdistance: 43 string distance and similarity algorithms."
 license = "MIT"
 repository = "https://github.com/hemv-857/textdistance-rs"
+readme = "README.md"
+keywords = ["text", "distance", "similarity", "levenshtein", "string"]
+categories = ["algorithms", "text-processing"]
 
 [lib]
 name = "textdistance"
@@ -21,15 +24,8 @@ flate2 = "1.1"
 lzma-rs = "0.1"
 
 # For arithmetic coding / fractions
-num-rational = "0.4"
 num-bigint = "0.4"
 num-traits = "0.2"
-
-# For regex in some algorithms
-regex = "1"
-
-# For matrix operations (Mahalanobis, Correlation)
-nalgebra = "0.33"
 
 # CLI
 clap = { version = "4", features = ["derive"], optional = true }
