@@ -24,7 +24,7 @@ flate2 = "1.1"
 lzma-rs = "0.1"
 
 # For arithmetic coding / fractions
-num-bigint = "0.4"
+num-bigint = "0.5"
 num-traits = "0.2"
 
 # CLI
