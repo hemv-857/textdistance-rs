@@ -19,7 +19,7 @@ path = "src/main.rs"
 
 [dependencies]
 # Compression algorithms
-bzip2 = "0.5"
+bzip2 = "0.6"
 flate2 = "1.1"
 lzma-rs = "0.1"
 
