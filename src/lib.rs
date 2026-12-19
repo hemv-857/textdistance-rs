@@ -1,6 +1,17 @@
 pub mod algorithms;
 
 /// Trait for distance-based algorithms (lower = more similar)
+///
+/// # Examples
+///
+/// ```
+/// use textdistance::{algorithms::edit::levenshtein::Levenshtein, to_chars, Distance};
+///
+/// let left = to_chars("rust");
+/// let right = to_chars("rest");
+/// assert_eq!(Levenshtein.distance(&left, &right), 1.0);
+/// assert_eq!(Levenshtein.normalized_similarity(&left, &right), 0.75);
+/// ```
 pub trait Distance {
     /// Compute distance between two sequences
     fn distance(&self, s1: &[char], s2: &[char]) -> f64;
@@ -32,6 +43,19 @@ pub trait Distance {
 }
 
 /// Trait for similarity-based algorithms (higher = more similar)
+///
+/// # Examples
+///
+/// ```
+/// use textdistance::{algorithms::edit::jaro::Jaro, to_chars, Similarity};
+///
+/// let left = to_chars("MARTHA");
+/// let right = to_chars("MARHTA");
+/// let algorithm = Jaro::jaro();
+/// let expected = 17.0 / 18.0;
+/// assert!((algorithm.similarity(&left, &right) - expected).abs() < 1e-10);
+/// assert!((algorithm.normalized_similarity(&left, &right) - expected).abs() < 1e-10);
+/// ```
 pub trait Similarity {
     /// Compute similarity between two sequences
     fn similarity(&self, s1: &[char], s2: &[char]) -> f64;
@@ -63,6 +87,18 @@ pub trait Similarity {
 }
 
 /// Trait for vector-based algorithms (operate on float vectors, not strings)
+///
+/// # Examples
+///
+/// ```
+/// use textdistance::{algorithms::vector::euclidean::Euclidean, VectorDistance};
+///
+/// let left: &[f64] = &[2.0];
+/// let right: &[f64] = &[4.0];
+/// let algorithm = Euclidean::new();
+/// assert_eq!(algorithm.vector_distance(left, right), 2.0);
+/// assert_eq!(algorithm.vector_normalized_similarity(left, right), 0.5);
+/// ```
 pub trait VectorDistance {
     /// Compute distance between two float vectors
     fn vector_distance(&self, v1: &[f64], v2: &[f64]) -> f64;
