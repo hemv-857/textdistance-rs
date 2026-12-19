@@ -166,7 +166,7 @@ See [DECISIONS.md](DECISIONS.md) for full details. Highlights:
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions of every size are welcome. Start with an issue labelled [`good first issue`](https://github.com/hemv-857/textdistance-rs/labels/good%20first%20issue), or open an issue to discuss a larger change before writing code. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and local checks.
 
 ## License
 
