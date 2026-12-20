@@ -21,7 +21,7 @@ path = "src/main.rs"
 # Compression algorithms
 bzip2 = "0.5"
 flate2 = "1.1"
-lzma-rs = "0.1"
+lzma-rs = "0.3"
 
 # For arithmetic coding / fractions
 num-bigint = "0.4"
