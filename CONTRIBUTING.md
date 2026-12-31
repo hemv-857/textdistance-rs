@@ -57,7 +57,11 @@ cargo fmt --all -- --check
 cargo clippy --all-targets --all-features
 cargo test --all-features
 cargo test --no-default-features
+cargo publish --dry-run
 ```
+
+Run the packaging check from a clean working tree. It packages and verifies the
+crate locally without publishing to crates.io or needing a crates.io token.
 
 If your change touches feature gating, also run:
 
