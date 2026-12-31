@@ -69,7 +69,7 @@ const SP_MX: &[(&str, &str)] = &[
 ];
 
 fn in_range(ch: char) -> bool {
-    ('A'..='Z').contains(&ch) || ('0'..='9').contains(&ch)
+    ch.is_ascii_uppercase() || ch.is_ascii_digit()
 }
 
 fn strcmp95_impl(s1: &[char], s2: &[char], long_strings: bool) -> f64 {
