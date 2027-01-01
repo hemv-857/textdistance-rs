@@ -8,6 +8,28 @@ repository = "https://github.com/hemv-857/textdistance-rs"
 readme = "README.md"
 keywords = ["text", "distance", "similarity", "levenshtein", "string"]
 categories = ["algorithms", "text-processing"]
+exclude = [
+    # Python cache artifacts
+    "**/__pycache__/**",
+    "**/*.pyc",
+
+    # Benchmark output snapshots
+    "bench/criterion_output.txt",
+    "bench/python_results.json",
+    "bench/results.json",
+    "bench/rust_results.json",
+
+    # Port-mortem / development artifacts
+    ".port-mortem.toml",
+    "bug.md",
+    "DECISIONS.md",
+    "DOCUMENTATION.md",
+    "Dockerfile",
+    "fuzz/log.txt",
+    "test_hash_baseline.txt",
+    "test_results.json",
+    "test_results.txt",
+]
 
 [lib]
 name = "textdistance"
