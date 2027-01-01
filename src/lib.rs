@@ -60,12 +60,14 @@ pub trait Similarity {
     /// Compute similarity between two sequences
     fn similarity(&self, s1: &[char], s2: &[char]) -> f64;
 
-    /// Maximum possible similarity
+    /// Normalization bound; also the maximum possible similarity for
+    /// non-negative similarity scores. Algorithms with signed raw scores
+    /// may override distance and maximum to account for their score range.
     fn maximum(&self, _s1: &[char], _s2: &[char]) -> f64 {
         1.0
     }
 
-    /// Distance = maximum - similarity
+    /// Distance = maximum - similarity by default.
     fn distance(&self, s1: &[char], s2: &[char]) -> f64 {
         self.maximum(s1, s2) - self.similarity(s1, s2)
     }

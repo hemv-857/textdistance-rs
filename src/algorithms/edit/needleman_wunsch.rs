@@ -25,8 +25,16 @@ impl Similarity for NeedlemanWunsch {
         nw_impl(s1, s2, self.gap_cost)
     }
 
+    fn distance(&self, s1: &[char], s2: &[char]) -> f64 {
+        // Preserve the original distance from the unshifted score ceiling.
+        s1.len().max(s2.len()) as f64 - self.similarity(s1, s2)
+    }
+
     fn maximum(&self, s1: &[char], s2: &[char]) -> f64 {
-        std::cmp::max(s1.len(), s2.len()) as f64
+        // Align the common length with mismatches (score 0) and use gaps
+        // for the remaining characters. This gives a lower bound on the
+        // optimum score, so the distance bound includes the gap penalty.
+        s1.len().max(s2.len()) as f64 + s1.len().abs_diff(s2.len()) as f64 * self.gap_cost
     }
 }
 

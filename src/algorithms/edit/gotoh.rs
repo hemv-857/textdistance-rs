@@ -29,8 +29,22 @@ impl Similarity for Gotoh {
         gotoh_impl(s1, s2, self.gap_open, self.gap_ext)
     }
 
+    fn distance(&self, s1: &[char], s2: &[char]) -> f64 {
+        // Preserve distance from the original, unshifted score ceiling.
+        s1.len().min(s2.len()) as f64 - self.similarity(s1, s2)
+    }
+
     fn maximum(&self, s1: &[char], s2: &[char]) -> f64 {
-        std::cmp::min(s1.len(), s2.len()) as f64
+        // An alignment with one gap covering the length difference has a
+        // score of at least minus its affine penalty (mismatches score 0).
+        // Account for that negative lower bound in the distance maximum.
+        let difference = s1.len().abs_diff(s2.len());
+        let penalty = if difference == 0 {
+            0.0
+        } else {
+            self.gap_open + self.gap_ext * (difference - 1) as f64
+        };
+        s1.len().min(s2.len()) as f64 + penalty
     }
 }
 
