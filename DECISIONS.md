@@ -79,7 +79,7 @@ Python's `LCSStr` uses `difflib.SequenceFinder` for strings < 200 chars and n-gr
 
 3. **MRA transposed rebuild**: Fixed to use `transposed[i]` (the ith transposition) instead of extracting columns. Added identical-MRA-code check returning `maximum`. Fixed distance = maximum - similarity.
 
-4. **ArithNCD proportions**: Fixed `make_probs` to store starts as `Fraction(cum, total)` (proportion of total) instead of `Fraction(cum, 1)` (raw count). Added character tiebreaker sort to match Python's `Counter.most_common()` ordering.
+4. **ArithNCD proportions**: Fixed `make_probs` to store starts as `Fraction(cum, total)` (proportion of total) instead of `Fraction(cum, 1)` (raw count). Tracks each character's first-appearance index so equal-frequency ties preserve input order, matching Python's `Counter.most_common()` ordering (instead of alphabetical sorting).
 
 5. **String::len() → chars().count()**: Fixed 8 files where `String::len()` or `str.len()` returned byte count instead of character count:
    - `lcsstr.rs`: `.similarity()` return value
