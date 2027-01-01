@@ -130,7 +130,15 @@ pub trait VectorDistance {
     }
 }
 
-/// Convert a string to Vec<char> for processing
+/// Convert a string to `Vec<char>` for processing.
+///
+/// # Examples
+///
+/// ```
+/// use textdistance::to_chars;
+///
+/// assert_eq!(to_chars("abc"), vec!['a', 'b', 'c']);
+/// ```
 pub fn to_chars(s: &str) -> Vec<char> {
     s.chars().collect()
 }
