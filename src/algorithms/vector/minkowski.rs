@@ -43,8 +43,13 @@ impl VectorDistance for Minkowski {
     }
 
     fn vector_maximum(&self, v1: &[f64], v2: &[f64]) -> f64 {
-        let max_val = v1.iter().chain(v2.iter()).fold(0.0_f64, |a, b| a.max(*b));
-        (self.weight * max_val) * v1.len() as f64
+        assert_eq!(v1.len(), v2.len(), "Vectors must have the same length");
+        let bound: f64 = v1
+            .iter()
+            .zip(v2.iter())
+            .map(|(a, b)| (self.weight * (a.abs() + b.abs())).powf(self.p))
+            .sum();
+        bound.powf(1.0 / self.p)
     }
 }
 

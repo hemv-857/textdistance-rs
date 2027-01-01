@@ -97,16 +97,24 @@ pub trait Similarity {
 /// let right: &[f64] = &[4.0];
 /// let algorithm = Euclidean::new();
 /// assert_eq!(algorithm.vector_distance(left, right), 2.0);
-/// assert_eq!(algorithm.vector_normalized_similarity(left, right), 0.5);
+/// assert!((algorithm.vector_normalized_similarity(left, right) - 2.0 / 3.0).abs() < 1e-10);
 /// ```
 pub trait VectorDistance {
     /// Compute distance between two float vectors
     fn vector_distance(&self, v1: &[f64], v2: &[f64]) -> f64;
 
-    /// Maximum possible distance (for normalization)
+    /// Upper bound on distance for normalization of equal-length vectors.
+    ///
+    /// The default is the L1 bound: sum of the absolute magnitudes of
+    /// both vectors at each coordinate. Algorithms with other distance
+    /// scales should override this method. Bounds assume valid algorithm
+    /// parameters and representable floating-point computations.
     fn vector_maximum(&self, v1: &[f64], v2: &[f64]) -> f64 {
-        let max_val = v1.iter().chain(v2.iter()).fold(0.0_f64, |a, b| a.max(*b));
-        max_val * v1.len() as f64
+        assert_eq!(v1.len(), v2.len(), "Vectors must have the same length");
+        v1.iter()
+            .zip(v2.iter())
+            .map(|(a, b)| a.abs() + b.abs())
+            .sum()
     }
 
     /// Normalized distance (0 to 1)

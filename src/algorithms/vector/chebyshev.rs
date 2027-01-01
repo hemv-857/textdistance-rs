@@ -20,7 +20,11 @@ impl VectorDistance for Chebyshev {
     }
 
     fn vector_maximum(&self, v1: &[f64], v2: &[f64]) -> f64 {
-        v1.iter().chain(v2.iter()).fold(0.0_f64, |a, b| a.max(*b))
+        assert_eq!(v1.len(), v2.len(), "Vectors must have the same length");
+        v1.iter()
+            .zip(v2.iter())
+            .map(|(a, b)| a.abs() + b.abs())
+            .fold(0.0_f64, f64::max)
     }
 }
 

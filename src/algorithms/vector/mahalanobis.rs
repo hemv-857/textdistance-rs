@@ -58,8 +58,33 @@ impl VectorDistance for Mahalanobis {
     }
 
     fn vector_maximum(&self, v1: &[f64], v2: &[f64]) -> f64 {
-        let max_val = v1.iter().chain(v2.iter()).fold(0.0_f64, |a, b| a.max(*b));
-        max_val * (v1.len() as f64).sqrt()
+        assert_eq!(v1.len(), v2.len(), "Vectors must have the same length");
+        let bounds: Vec<f64> = v1
+            .iter()
+            .zip(v2.iter())
+            .map(|(a, b)| a.abs() + b.abs())
+            .collect();
+
+        match &self.inverse_covariance {
+            Some(inv_cov) => {
+                // Bound d^T S^-1 d by replacing each difference and
+                // matrix coefficient with its absolute upper bound.
+                let bound: f64 = bounds
+                    .iter()
+                    .zip(inv_cov.iter())
+                    .map(|(b, row)| {
+                        let row_bound: f64 = row
+                            .iter()
+                            .zip(bounds.iter())
+                            .map(|(entry, b)| entry.abs() * b)
+                            .sum();
+                        b * row_bound
+                    })
+                    .sum();
+                bound.sqrt()
+            }
+            None => bounds.iter().map(|b| b * b).sum::<f64>().sqrt(),
+        }
     }
 }
 

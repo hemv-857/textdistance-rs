@@ -15,11 +15,6 @@ impl VectorDistance for Manhattan {
         }
         v1.iter().zip(v2.iter()).map(|(a, b)| (a - b).abs()).sum()
     }
-
-    fn vector_maximum(&self, v1: &[f64], v2: &[f64]) -> f64 {
-        let max_val = v1.iter().chain(v2.iter()).fold(0.0_f64, |a, b| a.max(*b));
-        max_val * v1.len() as f64
-    }
 }
 
 #[cfg(test)]
