@@ -125,15 +125,28 @@ impl ArithNCD {
     }
 
     fn make_probs(data: &str) -> (Vec<char>, Vec<Fraction>, Fraction) {
-        let counts = Self::char_counts(data);
-        let total = BigInt::from(counts.values().sum::<usize>());
-        let mut sorted: Vec<(char, usize)> = counts.into_iter().collect();
-        sorted.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        let mut counts: HashMap<char, (usize, usize)> = HashMap::new();
+        let mut total_count = 0usize;
+        for (idx, ch) in data.chars().enumerate() {
+            total_count += 1;
+            counts
+                .entry(ch)
+                .and_modify(|(count, _)| *count += 1)
+                .or_insert((1, idx));
+        }
+
+        let total = BigInt::from(total_count);
+        let mut sorted: Vec<(char, usize, usize)> = counts
+            .into_iter()
+            .map(|(ch, (count, first_idx))| (ch, count, first_idx))
+            .collect();
+        // Match Python Counter.most_common(): count descending, then first appearance ascending.
+        sorted.sort_by(|a, b| b.1.cmp(&a.1).then(a.2.cmp(&b.2)));
 
         let mut chars = Vec::new();
         let mut starts = Vec::new();
         let mut cum = BigInt::zero();
-        for (ch, count) in &sorted {
+        for (ch, count, _) in &sorted {
             chars.push(*ch);
             starts.push(Fraction::new(cum.clone(), total.clone()));
             cum += BigInt::from(*count);
@@ -229,5 +242,24 @@ mod tests {
         let diff = alg.distance("test", "nani");
         assert!(same <= similar, "same={} > similar={}", same, similar);
         assert!(similar <= diff, "similar={} > diff={}", similar, diff);
+    }
+
+    #[test]
+    fn test_arith_ncd_counter_tie_breaking() {
+        let alg = ArithNCD::new();
+        let cases = [
+            ("ba", "ab", 1.0),
+            ("cba", "abc", 2.0),
+            ("xy", "yx", 1.0),
+            ("hello", "world", 2.0),
+            ("a", "tset", 1.0),
+        ];
+        for (a, b, expected) in cases {
+            let actual = alg.distance(a, b);
+            assert!(
+                (actual - expected).abs() < 1e-12,
+                "{a}/{b}: actual={actual} expected={expected}"
+            );
+        }
     }
 }
