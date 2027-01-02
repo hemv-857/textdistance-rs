@@ -44,6 +44,14 @@ impl VectorDistance for Mahalanobis {
 
         match &self.inverse_covariance {
             Some(inv_cov) => {
+                if inv_cov.len() != diff.len()
+                    || inv_cov.iter().any(|row| row.len() != diff.len())
+                {
+                    panic!(
+                        "Inverse covariance matrix must be square with dimension {} to match the vectors",
+                        diff.len()
+                    );
+                }
                 // (v1 - v2)^T * S^-1 * (v1 - v2)
                 let temp = mat_vec_mul(inv_cov, &diff);
                 let result: f64 = diff.iter().zip(temp.iter()).map(|(a, b)| a * b).sum();
@@ -73,12 +81,15 @@ fn mat_vec_mul(mat: &[Vec<f64>], vec: &[f64]) -> Vec<f64> {
 /// Compute covariance matrix from a set of vectors
 #[allow(clippy::needless_range_loop)]
 pub fn covariance_matrix(vectors: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
-    if vectors.is_empty() {
+    if vectors.len() < 2 {
         return None;
     }
 
     let n = vectors.len();
     let dim = vectors[0].len();
+    if dim == 0 || vectors.iter().any(|v| v.len() != dim) {
+        return None;
+    }
 
     // Compute mean
     let mut mean = vec![0.0; dim];
@@ -113,7 +124,7 @@ pub fn covariance_matrix(vectors: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
 #[allow(clippy::needless_range_loop)]
 pub fn matrix_inverse(mat: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
     let n = mat.len();
-    if n == 0 || mat[0].len() != n {
+    if n == 0 || mat.iter().any(|row| row.len() != n) {
         return None;
     }
 
@@ -217,5 +228,28 @@ mod tests {
         assert!((r0c1).abs() < 1e-10);
         assert!((r1c0).abs() < 1e-10);
         assert!((r1c1 - 1.0).abs() < 1e-10);
+    }
+
+    #[test]
+    #[should_panic(expected = "Inverse covariance matrix must be square with dimension 2")]
+    fn test_mahalanobis_rejects_mismatched_inverse_covariance() {
+        let alg = Mahalanobis::with_inverse_covariance(vec![vec![1.0]]);
+        alg.vector_distance(&[0.0, 0.0], &[3.0, 4.0]);
+    }
+
+    #[test]
+    #[should_panic(expected = "Inverse covariance matrix must be square with dimension 2")]
+    fn test_mahalanobis_rejects_ragged_inverse_covariance() {
+        let alg = Mahalanobis::with_inverse_covariance(vec![vec![1.0, 0.0], vec![0.0]]);
+        alg.vector_distance(&[0.0, 0.0], &[3.0, 4.0]);
+    }
+
+    #[test]
+    fn test_covariance_matrix_rejects_invalid_inputs() {
+        assert!(covariance_matrix(&[]).is_none());
+        assert!(covariance_matrix(&[vec![1.0, 2.0]]).is_none());
+        assert!(covariance_matrix(&[vec![1.0, 2.0], vec![3.0]]).is_none());
+        assert!(covariance_matrix(&[vec![], vec![]]).is_none());
+        assert!(matrix_inverse(&[vec![1.0, 0.0], vec![0.0]]).is_none());
     }
 }
