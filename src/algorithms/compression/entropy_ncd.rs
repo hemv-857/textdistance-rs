@@ -24,8 +24,10 @@ impl EntropyNCD {
     }
 
     pub fn compress_size(&self, data: &str) -> f64 {
+        // Python's `_get_size` is `coef + _compress(data)` with `coef = 1`, and `_compress("")`
+        // is 0, so the empty string has size 1, not 0.
         if data.is_empty() {
-            return 0.0;
+            return 1.0;
         }
         let counts = Self::char_counts(data);
         let total = data.len() as f64;
@@ -63,6 +65,16 @@ impl EntropyNCD {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_entropy_ncd_empty_inputs_match_python() {
+        let alg = EntropyNCD::new();
+        assert_eq!(alg.compress_size(""), 1.0);
+        assert!((alg.distance("", "a") - 0.0).abs() < 1e-10);
+        assert!((alg.distance("", "ab") - 0.5).abs() < 1e-10);
+        assert!((alg.distance("", "") - 0.0).abs() < 1e-10);
+        assert!((alg.distance("ab", "") - 0.5).abs() < 1e-10);
+    }
 
     #[test]
     fn test_entropy_ncd() {
