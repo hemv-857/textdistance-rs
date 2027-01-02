@@ -38,12 +38,13 @@ impl MongeElkan {
         if count == 0 {
             return 0.0;
         }
-        // Correct Monge-Elkan: sum(max_similarities) / count
-        total / count as f64
+        // Match the Python original: divide by len(seq) and len(maxes),
+        // which is count squared for character sequences.
+        total / (count as f64 * count as f64)
     }
 
     pub fn distance(&self, s1: &str, s2: &str) -> f64 {
-        1.0 - self.similarity(s1, s2)
+        2.0 - self.similarity(s1, s2)
     }
 }
 
@@ -55,12 +56,23 @@ mod tests {
     fn test_monge_elkan() {
         let alg = MongeElkan::new();
         let r = alg.similarity("Niall", "Neal");
-        assert!((0.0..=1.0).contains(&r), "got {}", r);
+        assert!((r - 0.16).abs() < 1e-10, "got {}", r);
+        let r = alg.similarity("elephant", "hippo");
+        assert!((r - 0.03125).abs() < 1e-10, "got {}", r);
         // Identical strings return maximum (2)
         let r2 = alg.similarity("a", "a");
         assert!((r2 - 2.0).abs() < 1e-10, "got {}", r2);
         // Empty identical strings
         let r3 = alg.similarity("", "");
         assert!((r3 - 2.0).abs() < 1e-10, "got {}", r3);
+    }
+
+    #[test]
+    fn test_monge_elkan_distance() {
+        let alg = MongeElkan::new();
+        assert!((alg.distance("abc", "abc") - 0.0).abs() < 1e-10);
+        assert!((alg.distance("a", "b") - 2.0).abs() < 1e-10);
+        assert!((alg.similarity("", "") - 2.0).abs() < 1e-10);
+        assert!((alg.distance("", "") - 0.0).abs() < 1e-10);
     }
 }
